@@ -1,45 +1,21 @@
 # Playwright Python MCP
 
-This repository demonstrates a Python test client driving browser automation through the official Playwright MCP server over stdio.
+A Python client that drives a browser through the Playwright MCP server over stdio.
 
 ```text
 GitHub Actions -> Python MCP Client --stdio--> Playwright MCP server (@playwright/mcp) -> Browser automation
 
 ```
 
-## What Runs
-
-- `playwright_mcp/mcp_client.py` starts `@playwright/mcp` with `npx` and keeps the stdio session alive.
-- `playwright_mcp/mcp_adapter.py` performs a smoke flow against Playwright's public TodoMVC demo, then evaluates `document.title`.
-- `tests/test_example.py` verifies the Python client is wired to the Playwright MCP stdio command and tool names.
-- `tests/test_mcp_integration.py` is an opt-in live smoke test that launches the real MCP server and browser.
-- `.github/workflows/ci.yml` installs the pinned Python and MCP server versions and Chrome for Testing, then runs the full test suite.
-
 ## Project Structure
 
 ```plaintext
-playwright-python-mcp/
-│
-├── .github/
-│   └── workflows/
-│       └── ci.yml                    # GitHub Actions CI workflow
-│
-├── playwright_mcp/                   # Python MCP client implementation
-│   ├── __init__.py
-│   ├── config.py                     # Default smoke-test URL/text and config
-│   ├── mcp_adapter.py                # MCP smoke flow and evaluation logic
-│   └── mcp_client.py                 # Starts @playwright/mcp over stdio
-│
-├── tests/                            # Pytest test cases
-│   ├── test_example.py               # Unit/test wiring for MCP stdio client
-│   └── test_mcp_integration.py       # Opt-in live Playwright MCP smoke test
-│
-├── requirements.txt                  # Pinned Python dependencies
-├── pytest.ini                        # Pytest configuration and default options
-├── README.md                         # Project overview, setup, and CI usage
-├── main.py                           # Optional manual runner/demo entry point
-├── LICENSE                           # MIT
-└── report.html                       # Generated HTML test report artifact (CI output, not tracked)
+playwright_mcp/
+  mcp_client.py     starts the server and calls tools
+  mcp_adapter.py    smoke flow: open a page and read its title
+  config.py         smoke URL and expected title
+tests/              unit tests and one opt-in live test
+main.py             runs the smoke flow by hand
 ```
 
 ## Prerequisites
