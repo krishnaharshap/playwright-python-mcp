@@ -11,8 +11,10 @@ GitHub Actions -> Python MCP Client --stdio--> Playwright MCP server (@playwrigh
 
 ```plaintext
 playwright_mcp/
-  mcp_client.py     starts the server and calls tools
+  mcp_client.py     starts the server, enforces limits, calls tools
   mcp_adapter.py    smoke flow: open a page and read its title
+  audit.py          JSONL log of tool calls
+  replay.py         re-runs a logged run
   config.py         smoke URL and expected title
 tests/              unit tests and one opt-in live test
 main.py             runs the smoke flow by hand
@@ -90,12 +92,31 @@ npx -y @playwright/mcp@0.0.88 --headless --browser chrome --isolated
 | Environment variable | Purpose |
 |---|---|
 | `PLAYWRIGHT_MCP_COMMAND` | Replace the `npx` executable |
+| `MCP_AUDIT_LOG` | Write the audit log to another file |
 | `PLAYWRIGHT_MCP_SMOKE_URL` | Page the smoke test opens |
 | `PLAYWRIGHT_MCP_SMOKE_TITLE_TEXT` | Text the page title must contain |
 | `PLAYWRIGHT_MCP_EXECUTABLE_PATH` | Use an already installed browser (read by the server) |
 | `PLAYWRIGHT_MCP_SANDBOX` | Set to `false` only in a container that runs as root (read by the server) |
 
 The default smoke URL is `https://demo.playwright.dev/todomvc/`, a public demo app for Playwright automation examples.
+
+## Safety controls
+
+| Control | Behaviour |
+|---|---|
+| Tool errors | A failed tool call raises `ToolError` |
+| Timeouts | 120 s to start the server, 30 s per call |
+| Environment | The server gets browser, proxy and npm settings, not your API keys |
+| Tool allowlist | `browser_navigate`, `browser_snapshot`, `browser_close` by default. The smoke flow also allows `browser_evaluate` |
+| Audit log | One JSON line per call in `audit/calls.jsonl`, including refused calls |
+
+The log stores arguments in full, so do not pass real credentials to a tool.
+
+Re-run the successful calls of the latest run:
+
+```bash
+python -m playwright_mcp.replay audit/calls.jsonl
+```
 
 ## GitHub Actions
 
