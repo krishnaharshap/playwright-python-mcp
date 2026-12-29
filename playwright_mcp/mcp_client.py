@@ -11,7 +11,7 @@ from mcp.client.stdio import StdioServerParameters, stdio_client
 from playwright_mcp.config import DEFAULT_SMOKE_URL
 
 
-DEFAULT_MCP_PACKAGE = "@playwright/mcp@latest"
+DEFAULT_MCP_PACKAGE = "@playwright/mcp@0.0.88"
 DEFAULT_MCP_ARGS = [
     "-y",
     DEFAULT_MCP_PACKAGE,
@@ -69,13 +69,6 @@ class MCPClient:
 
     async def navigate(self, url: str):
         return await self.call_tool("browser_navigate", {"url": url})
-
-    async def send_context(self, data: dict):
-        url = data.get("url")
-        if not url:
-            raise ValueError("send_context requires a 'url' value")
-
-        return await self.navigate(url)
 
     async def close(self):
         if self.session:

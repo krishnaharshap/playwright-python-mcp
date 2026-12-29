@@ -48,16 +48,15 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install Playwright MCP server and browsers
+      - name: Install the pinned Playwright MCP server and browser
         run: |
-          npm install -g @playwright/mcp@latest
-          npx @playwright/mcp install-browser chrome-for-testing
+          PACKAGE="$(./venv/bin/python -c 'from playwright_mcp.mcp_client import DEFAULT_MCP_PACKAGE as p; print(p)')"
+          npx -y "$PACKAGE" install-browser chrome-for-testing
 
       - name: Run tests
         run: |
           source venv/bin/activate
-          python -m pytest -v --maxfail=1 --disable-warnings --html=report.html --self-contained-html
-
+          python -m pytest
 
       - name: Upload HTML Report
         uses: actions/upload-artifact@v4

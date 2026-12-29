@@ -1,9 +1,7 @@
 import asyncio
 
-import pytest
-
 from playwright_mcp.config import DEFAULT_SMOKE_URL
-from playwright_mcp.mcp_client import DEFAULT_MCP_ARGS, MCPClient
+from playwright_mcp.mcp_client import DEFAULT_MCP_ARGS, DEFAULT_MCP_PACKAGE, MCPClient
 
 
 class FakeSession:
@@ -21,23 +19,16 @@ def test_client_uses_playwright_mcp_stdio_defaults():
 
     assert params.command == "npx"
     assert params.args == DEFAULT_MCP_ARGS
-    assert "@playwright/mcp@latest" in params.args
+    assert DEFAULT_MCP_PACKAGE in params.args
+    assert not DEFAULT_MCP_PACKAGE.endswith("@latest")
     assert "--headless" in params.args
 
 
-def test_send_context_navigates_with_playwright_mcp_tool():
+def test_navigate_uses_browser_navigate_tool():
     client = MCPClient(command="npx")
     client.session = FakeSession()
 
-    result = asyncio.run(client.send_context({"url": DEFAULT_SMOKE_URL}))
+    result = asyncio.run(client.navigate(DEFAULT_SMOKE_URL))
 
     assert result["name"] == "browser_navigate"
     assert result["arguments"] == {"url": DEFAULT_SMOKE_URL}
-
-
-def test_send_context_requires_url():
-    client = MCPClient(command="npx")
-    client.session = FakeSession()
-
-    with pytest.raises(ValueError, match="url"):
-        asyncio.run(client.send_context({}))
