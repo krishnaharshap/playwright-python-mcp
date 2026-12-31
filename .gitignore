@@ -9,3 +9,4 @@ test-results/
 Thumbs.db
 report.html
 *.pyc
+audit/
